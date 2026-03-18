@@ -1,9 +1,32 @@
 {
-  "$schema": "https://railway.app/railway.schema.json",
+  "$schema": "https://railway.com/railway.schema.json",
   "build": {
     "builder": "DOCKERFILE"
   },
   "deploy": {
-    "restartPolicyType": "ON_FAILURE"
+    "restartPolicyType": "ON_FAILURE",
+    "healthcheckPath": "/healthz"
+  },
+  "variables": {
+    "APP_URL": {
+      "description": "Public URL where Pocket ID will be accessible (e.g. https://your-domain.up.railway.app). Update after deploy.",
+      "required": true
+    },
+    "ENCRYPTION_KEY": {
+      "description": "Secret key used to encrypt sensitive data. Generate with: openssl rand -base64 32",
+      "generator": "secret"
+    },
+    "DB_PROVIDER": {
+      "description": "Database backend. Set to 'postgres' when using Railway Postgres.",
+      "default": "postgres"
+    },
+    "DATABASE_CONNECTION_STRING": {
+      "description": "PostgreSQL connection string. Referenced from the Railway Postgres service.",
+      "reference": "Postgres.DATABASE_URL"
+    },
+    "TRUST_PROXY": {
+      "description": "Set to 'true' when running behind a reverse proxy (Railway's proxy layer). Required for correct IP detection.",
+      "default": "true"
+    }
   }
 }

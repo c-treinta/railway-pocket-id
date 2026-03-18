@@ -1,27 +1,38 @@
-# Pocket ID
+# Deploy and Host Pocket ID on Railway
 
-[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template?template=https://github.com/c-treinta/railway-pocket-id)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/TEMPLATE_ID)
 
-Lightweight OIDC provider with passkey support.
+Pocket ID is a self-hosted OpenID Connect (OIDC) provider that authenticates users with passkeys instead of passwords. It is simple to deploy and supports hardware security keys such as YubiKey.
 
-**Services:** `pocket-id-app`, `Postgres` (Railway-managed)
+## About Hosting Pocket ID
 
-## Deploy
+Hosting Pocket ID requires a single application container and a PostgreSQL database. The app stores user data, registered passkeys, and OIDC client configurations in Postgres and persists uploaded assets to a local volume. Railway provisions the database automatically, wires the connection string via a reference variable, and exposes the app over HTTPS through its built-in proxy — so the only post-deploy step is setting your public `APP_URL`.
 
-```bash
-make deploy
-```
+## Common Use Cases
 
-## Post-Deploy
+- Add passkey-based single sign-on to self-hosted services (Grafana, Gitea, Nextcloud, etc.)
+- Replace password-based login for internal tools without running a heavyweight IdP like Keycloak
+- Provide phishing-resistant authentication using FIDO2 hardware security keys
 
-Set `APP_URL` to your Railway public domain:
-```bash
-railway variable set --service pocket-id-app APP_URL=https://your-domain.railway.app
-```
+## Dependencies for Pocket ID Hosting
 
-## Environment Variables (auto-wired)
+- PostgreSQL (Railway-managed, provisioned automatically by this template)
+- A persistent volume mounted at `/app/data` for file storage
 
-| Variable | Value |
-|----------|-------|
-| `DB_PROVIDER` | `postgres` |
-| `DATABASE_CONNECTION_STRING` | Railway reference to `Postgres` |
+### Deployment Dependencies
+
+- Docker image: [ghcr.io/pocket-id/pocket-id](https://github.com/pocket-id/pocket-id/pkgs/container/pocket-id)
+- Upstream documentation: [pocket-id.org/docs](https://pocket-id.org/docs/introduction)
+- Environment variable reference: [pocket-id.org/docs/configuration/environment-variables](https://pocket-id.org/docs/configuration/environment-variables)
+
+### Implementation Details
+
+The template sets `TRUST_PROXY=true` by default because Railway routes all traffic through its proxy layer — without this, Pocket ID cannot resolve the real client IP for rate limiting and audit logs.
+
+The `ENCRYPTION_KEY` is auto-generated at deploy time using Railway's `secret()` function. Store a backup of this value: rotating it requires re-encrypting all stored secrets.
+
+## Why Deploy Pocket ID on Railway?
+
+Railway is a singular platform to deploy your infrastructure stack. Railway will host your infrastructure so you don't have to deal with configuration, while allowing you to vertically and horizontally scale it.
+
+By deploying Pocket ID on Railway, you are one step closer to supporting a complete full-stack application with minimal burden. Host your servers, databases, AI agents, and more on Railway.
